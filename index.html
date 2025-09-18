@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teks To Videos Generator</title>
+    <style>
+        /* Variabel warna tema */
+        :root {
+            --merah: #ff0036;
+            --merah-gelap: #cc002b;
+            --hitam: #0d0d0d;
+            --hitam-terang: #1a1a1a;
+            --putih: #ffffff;
+            --abu: #f2f2f2;
+        }
+
+        /* Gaya dasar dan reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--hitam);
+            color: var(--putih);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Efek cahaya dan blur untuk latar belakang */
+        .background-effects {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .light-effect {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.5;
+            animation: pulse 8s infinite ease-in-out;
+        }
+
+        .light-1 {
+            background: var(--merah);
+            top: 10%;
+            left: 20%;
+            animation-delay: 0s;
+        }
+
+        .light-2 {
+            background: var(--putih);
+            bottom: 15%;
+            right: 20%;
+            animation-delay: -2s;
+        }
+
+        .light-3 {
+            background: var(--merah);
+            top: 50%;
+            right: 30%;
+            animation-delay: -4s;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 0.4;
+            }
+            50% {
+                transform: scale(1.4);
+                opacity: 0.6;
+            }
+        }
+
+        /* Container utama */
+        .container {
+            background-color: rgba(13, 13, 13, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 0, 54, 0.3);
+            border-radius: 15px;
+            padding: 30px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 0 30px rgba(255, 0, 54, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            border: 2px solid var(--merah);
+            border-radius: 20px;
+            filter: blur(15px);
+            opacity: 0.4;
+            z-index: -1;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            color: var(--putih);
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px var(--merah), 0 0 20px var(--merah);
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: var(--abu);
+            opacity: 0.8;
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--putih);
+            font-weight: bold;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--hitam-terang);
+            border: 1px solid rgba(255, 0, 54, 0.5);
+            border-radius: 8px;
+            color: var(--putih);
+            resize: vertical;
+            min-height: 120px;
+            transition: all 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--merah);
+            box-shadow: 0 0 10px rgba(255, 0, 54, 0.5);
+        }
+
+        /* Tombol */
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: var(--merah);
+            color: var(--putih);
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            background-color: var(--merah-gelap);
+            box-shadow: 0 0 15px rgba(255, 0, 54, 0.7);
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* Hasil video */
+        .result-container {
+            margin-top: 30px;
+            text-align: center;
+            display: none;
+        }
+
+        .video-container {
+            margin-bottom: 20px;
+            border: 2px solid rgba(255, 0, 54, 0.3);
+            border-radius: 10px;
+            overflow: hidden;
+            background-color: var(--hitam-terang);
+        }
+
+        video {
+            width: 100%;
+            display: block;
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255, 0, 54, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--merah);
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Notifikasi */
+        .notification {
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 8px;
+            text-align: center;
+            display: none;
+        }
+
+        .error {
+            background-color: rgba(255, 0, 54, 0.2);
+            border: 1px solid var(--merah);
+            color: var(--putih);
+        }
+
+        .success {
+            background-color: rgba(0, 255, 0, 0.2);
+            border: 1px solid #00ff00;
+            color: var(--putih);
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            color: var(--abu);
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <!-- Efek cahaya di latar belakang -->
+    <div class="background-effects">
+        <div class="light-effect light-1"></div>
+        <div class="light-effect light-2"></div>
+        <div class="light-effect light-3"></div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1 class="title">Teks To Videos Generator</h1>
+            <p class="subtitle">Create By @Selax X7</p>
+        </div>
+
+        <div class="form-group">
+            <label for="prompt">Masukkan teks untuk membuat video:</label>
+            <textarea id="prompt" placeholder="Ketik teks Anda di sini..."></textarea>
+        </div>
+
+        <button id="process-btn" class="btn">🚀 Proses</button>
+
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Sedang memproses video, harap tunggu...</p>
+        </div>
+
+        <div id="notification" class="notification"></div>
+
+        <div id="result-container" class="result-container">
+            <div class="video-container">
+                <video id="result-video" controls></video>
+            </div>
+            <button id="download-btn" class="btn">Download Video</button>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>© 2025 Text-to-Video Generator</p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const processBtn = document.getElementById('process-btn');
+            const downloadBtn = document.getElementById('download-btn');
+            const promptTextarea = document.getElementById('prompt');
+            const resultContainer = document.getElementById('result-container');
+            const resultVideo = document.getElementById('result-video');
+            const loadingElement = document.getElementById('loading');
+            const notificationElement = document.getElementById('notification');
+            
+            // Fungsi untuk menampilkan notifikasi
+            function showNotification(message, type) {
+                notificationElement.textContent = message;
+                notificationElement.className = 'notification ' + type;
+                notificationElement.style.display = 'block';
+                
+                // Sembunyikan notifikasi setelah 5 detik
+                setTimeout(() => {
+                    notificationElement.style.display = 'none';
+                }, 5000);
+            }
+            
+            // Fungsi untuk memproses pembuatan video
+            processBtn.addEventListener('click', async function() {
+                const prompt = promptTextarea.value.trim();
+                
+                // Validasi input
+                if (!prompt) {
+                    showNotification('Silakan masukkan teks terlebih dahulu!', 'error');
+                    return;
+                }
+                
+                // Tampilkan loading, sembunyikan hasil sebelumnya
+                loadingElement.style.display = 'block';
+                resultContainer.style.display = 'none';
+                notificationElement.style.display = 'none';
+                
+                try {
+                    // Encode prompt untuk URL
+                    const encodedPrompt = encodeURIComponent(prompt);
+                    const apiUrl = `https://api.sxtream.xyz/ai/texttovideo?prompt=${encodedPrompt}`;
+                    
+                    // Lakukan request ke API
+                    const response = await fetch(apiUrl);
+                    
+                    if (!response.ok) {
+                        throw new Error(`Error: ${response.status} - ${response.statusText}`);
+                    }
+                    
+                    // Dapatkan blob dari response
+                    const videoBlob = await response.blob();
+                    
+                    // Buat URL objek dari blob
+                    const videoUrl = URL.createObjectURL(videoBlob);
+                    
+                    // Set video source
+                    resultVideo.src = videoUrl;
+                    
+                    // Tampilkan hasil dan sembunyikan loading
+                    resultContainer.style.display = 'block';
+                    loadingElement.style.display = 'none';
+                    
+                    showNotification('Video berhasil dibuat!', 'success');
+                } catch (error) {
+                    console.error('Error:', error);
+                    loadingElement.style.display = 'none';
+                    showNotification('Terjadi kesalahan saat memproses video: ' + error.message, 'error');
+                }
+            });
+            
+            // Fungsi untuk mendownload video 
+            downloadBtn.addEventListener('click', function() {
+                if (!resultVideo.src) {
+                    showNotification('Tidak ada video untuk didownload', 'error');
+                    return;
+                }
+                
+                // Buat elemen <a> sementara untuk download
+                const a = document.createElement('a');
+                a.href = resultVideo.src;
+                a.download = 'text-to-video.mp4'; // Nama file default
+                
+                // Trigger click untuk memulai download
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                
+                showNotification('Download dimulai...', 'success');
+            });
+        });
+    </script>
+</body>
+</html>
